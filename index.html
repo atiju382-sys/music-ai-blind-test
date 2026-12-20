@@ -21,10 +21,7 @@ small{font:600 12px monospace;letter-spacing:.14em;color:#9fe6cf}h2{font-size:30
 
 #options{margin-top:16px;font-size:14px}
 #now{color:#bbffc4;white-space:nowrap;font-weight:700}
-#mode{cursor:pointer;font:inherit;background:#21473e;color:white;border:1px solid #7da79a;border-radius:8px;padding:7px 3px}
-#options label{color:#d0e4dc;white-space:nowrap}
 .track.live{box-shadow:inset 0 0 0 2px #b5f3bd}
-@media(max-width:390px){#options{font-size:12px;gap:4px}#mode{max-width:126px}}
 </style>
 <header><div class="logo">Music AI</div><b>盲聽室　/　01</b></header>
 <main>
@@ -33,8 +30,7 @@ small{font:600 12px monospace;letter-spacing:.14em;color:#9fe6cf}h2{font-size:30
 <p>戴上耳機，切換四個版本。同一段音樂，先選最喜歡的，再猜原版。</p>
 <div id="deck">
 <small id="step"></small><h2 id="song"></h2><div id="artist"></div>
-<div class="row" id="options"><span id="now" role="status"></span>
-<label>換版方式 <select id="mode"><option value="gap">停 0.2 秒接續</option><option value="direct">無縫接續</option><option value="repeat">重聽前 3 秒</option></select></label></div>
+<div class="row" id="options"><span id="now" role="status"></span></div>
 <div id="versions" role="group" aria-label="試聽版本"></div>
 <div class="row" id="transport"><span id="status" role="status"></span><button id="loop" aria-pressed="true">↻ 循環開啟</button></div>
 </div>
@@ -47,5 +43,5 @@ small{font:600 12px monospace;letter-spacing:.14em;color:#9fe6cf}h2{font-size:30
 <section hidden id="results"></section>
 <footer>FLAC 無損片段　·　等響度 −11 LUFS<br>答案只在此頁面揭曉，不會上傳或儲存。</footer>
 </main>
-<script src="app.js?v=5"></script></html>
+<script src="app.js?v=6"></script></html>
 

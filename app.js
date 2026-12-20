@@ -26,14 +26,14 @@ function stop(reset=false){
  if(reset)pos=0
  update()
 }
-function startAudio(delay=0){
+function startAudio(){
  stop()
  if(pos>=lengthSec()-.005)pos=0
  const s=ctx.createBufferSource()
  s.buffer=cache[id][state().order[state().selected]]
  s.loop=loop
  s.connect(ctx.destination)
- const when=ctx.currentTime+delay
+ const when=ctx.currentTime
  audibleAt=when
  start=when-pos
  s.start(when,pos)
@@ -73,10 +73,11 @@ function tick(){
  requestAnimationFrame(tick)
 }
 function choose(i){
- const wasPlaying=playing
- stop()
- rows[state().selected].slider.value=pos
- if(!wasPlaying)pos=0
+ stop(true)
+ rows.forEach(({slider,time})=>{
+  slider.value=0
+  time.textContent=clock(0)+' / '+clock(lengthSec())
+ })
  state().selected=i
  update()
 }
@@ -112,16 +113,16 @@ async function show(){
  try{
  await load(id)
  if(ticket!==serial)return
- $('status').textContent='點字母切換，拖曳調整進度'
+ $('status').textContent='換版從頭播，同版暫停或續播'
  rows.forEach(({b,slider})=>b.disabled=slider.disabled=false)
  }catch(e){if(ticket===serial)$('status').innerHTML='無法載入，請用新版瀏覽器 <button onclick="show()">重試</button>'}
 }
-async function play(delay=0){
+async function play(){
  if(playing){stop();return}
  if(!cache[id])return
  const token=++request
  if(ctx.state!=='running')await ctx.resume()
- if(token===request)startAudio(delay)
+ if(token===request)startAudio()
 }
 const rows=Array.from(letters,(letter,i)=>{
  const row=document.createElement('div')
@@ -130,10 +131,8 @@ const rows=Array.from(letters,(letter,i)=>{
  const [b,slider,time]=row.children
  b.onclick=()=>{
  if(i===state().selected)return play()
- const mode=playing?$('mode').value:'direct'
  choose(i)
- if(mode==='repeat')pos=Math.max(0,pos-3)
- play(mode==='direct'?0:.2)
+ play()
  }
  slider.oninput=()=>{
  const value=Number(slider.value),resume=playing

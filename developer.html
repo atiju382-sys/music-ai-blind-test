@@ -1,0 +1,66 @@
+﻿<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>混音比較台 · Music AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101617;color:#f8f5ea;font:15px/1.5 system-ui,"Microsoft JhengHei",sans-serif}
+main{width:min(970px,92%);margin:auto;padding-bottom:30px}
+header,nav,.line,.bar,.tools,.name{display:flex;align-items:center;gap:12px}header,.line,.name{justify-content:space-between}
+header{padding:22px 0;border-bottom:1px solid #354042;font-size:18px;font-weight:800}
+header b:before{content:'▂▆█▅▂';color:#a9f0c1;margin-right:12px}
+small,.mono,time,kbd{font:13px ui-monospace,Consolas,monospace;letter-spacing:.04em}
+small{color:#99b5ae}h1{font-size:clamp(24px,4vw,36px);margin:18px 0 14px;letter-spacing:-.02em}
+a{color:#b9ded5;text-decoration:none;font-size:14px}
+button{cursor:pointer;font:inherit;color:inherit;border:1px solid #384445;border-radius:10px;background:#202a2b;padding:10px 14px;touch-action:manipulation}
+button:disabled{opacity:.5;cursor:wait}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #ffba87;outline-offset:2px}
+nav{gap:10px}nav button{flex:1;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:6px;font-weight:bold;min-height:62px}
+nav button[aria-pressed=true]{background:#203b34;border-color:#8bdeb0;color:#c2fbd4}
+.tools{margin:18px 0;flex-wrap:wrap;justify-content:space-between}
+.bar{gap:6px;flex-wrap:wrap}.bar button{padding:7px 12px;font-size:14px}.bar [aria-pressed=true]{color:#131e1e;background:#b7efc7}
+#readout{color:#b7efc7}#list{display:grid;gap:10px}
+.track{background:#182123;display:grid;grid-template-columns:minmax(205px,25%) 1fr 107px;align-items:center;gap:20px;padding:16px;border:1px solid #2f3c3e;border-radius:16px}
+.track.active{background:#1d2b2b;border-color:var(--ink)}
+.track button{display:flex;align-items:center;text-align:left;background:transparent;padding:0;border:0;min-height:56px;gap:14px}
+.icon{border-radius:50%;display:grid;place-items:center;width:45px;height:45px;flex-shrink:0;background:var(--ink);color:#152124;font-size:16px}
+strong{display:block;font-size:18px;letter-spacing:.01em}
+.desc{font-size:13px;color:#b4c6c5}
+.wave{position:relative;height:62px;cursor:pointer}
+canvas,input{width:100%;height:100%;position:absolute;top:0;left:0;margin:0}
+input{opacity:0;cursor:pointer;touch-action:pan-y}
+.wave:focus-within{outline:2px solid var(--ink)}
+.stats{text-align:right;color:#dce7e3}
+.stats small{display:block;margin-top:6px;font-size:12px}
+.note{font-size:13px;line-height:1.8;color:#9bb2af;margin:16px 0}kbd{border:1px solid #425253;padding:2px 5px;border-radius:4px}
+#status{color:#bdd7cd;margin:6px 0;min-height:22px}
+@media(max-width:720px){
+ header{padding:15px 0}.line{flex-wrap:wrap;gap:0;margin-bottom:10px}h1{margin-bottom:3px}
+ nav button{display:block;font-size:14px;padding:10px}nav small{display:block;font-size:11px;margin-top:5px}
+ .track{grid-template-columns:1fr auto;gap:4px;padding:10px 14px}.wave{grid-area:2 / 1 / 3 / 3;height:43px}
+ .tools{gap:8px;margin:13px 0}.bar button{font-size:13px;padding:7px 10px}
+ .track button{gap:10px;min-height:46px}.icon{width:38px;height:38px}strong{font-size:16px}.desc{font-size:12px}.stats small{font-size:11px}
+ header small{display:none}.keys{display:none}time{font-size:12px}
+}
+</style>
+<main>
+<header><b>Music AI</b><small>DEVELOPER</small><a href="./">前往盲聽室 ↗</a></header>
+<div class="line"><h1>混音比較台</h1><small>V2.0　/　−11 LUFS　/　FLAC</small></div>
+<nav aria-label="選擇曲目">
+<button data-id="0">Roselia · Song I am.<small>01:00 – 01:15</small></button>
+<button data-id="1">Aimer · 季路<small>01:19 – 01:42</small></button>
+</nav>
+<div class="tools">
+<div class="bar"><button id="restart">換版從頭播</button><button id="follow">同秒切換</button></div>
+<div class="bar"><button id="region">循環目前 3 秒</button><button id="loop">整段循環</button></div>
+</div>
+<div class="line"><div id="status" role="status"></div><span id="readout" class="mono"></span></div>
+<section id="list" aria-label="原版與三種混音"></section>
+<div class="note">點選版本播放或暫停，拖曳波形跳到指定秒數。啟用 3 秒循環後，換版會保留同一段落。<br>CF 為峰值與均方根電平的差距，數值越高代表峰值相對更突出。波形採相同刻度。</div>
+<div class="note keys"><kbd>1</kbd> – <kbd>4</kbd> 切換版本　 <kbd>Space</kbd> 播放或暫停　 <kbd>L</kbd> 區間循環</div>
+</main>
+<script src="audio-loader.js?v=20"></script>
+<script src="developer.js?v=20"></script>
+</html>
+

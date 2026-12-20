@@ -1,11 +1,11 @@
-const $=id=>document.getElementById(id),letters='ABCD',titles=['原版','V1.0 Punch','V1.0 Remix','V1.0 Space']
+﻿const $=id=>document.getElementById(id),letters='ABCD',titles=['原版','V2.0 Drive','V2.0 Focus','V2.0 Stage']
 const songs=[['Song I am.','Roselia',15],['季路','Aimer',23]]
 function fresh(){
  const order=[0,1,2,3]
  for(let i=3;i>0;i--){let j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
  return {order,heard:new Set(),fav:-1,guess:-1,selected:0}
 }
-const ctx=new AudioContext(),cache=[],pending=[]
+const ctx=new AudioContext(),cache=[]
 let states=songs.map(fresh),id=0,playing=false,loop=true,start=0,pos=0,source=null,audibleAt=0,serial=0,request=0
 const state=()=>states[id],lengthSec=()=>songs[id][2]
 const clock=n=>'0:'+String(Math.floor(n)).padStart(2,'0')
@@ -86,19 +86,7 @@ for(const key of ['fav','guess'])Array.from(letters).forEach((letter,i)=>{
  b.onclick=()=>{state()[key]=i;update()}
  $(key).append(b)
 })
-function load(i){
- if(!pending[i])pending[i]=new Promise((resolve,reject)=>{
- const s=document.createElement('script')
- window.receive=async(k,pack)=>{
- try{
- const data=await Promise.all(pack.map(text=>ctx.decodeAudioData(Uint8Array.from(atob(text),x=>x.charCodeAt(0)).buffer)))
- cache[k]=data;resolve()
- }catch(e){reject(e)}
- }
- s.src='audio/'+i+'.js';s.onerror=reject;document.head.append(s)
- }).catch(e=>{pending[i]=null;throw e})
- return pending[i]
-}
+const load=i=>loadMixes(ctx,i).then(data=>cache[i]=data)
 async function show(){
  const ticket=++serial
  stop(true)
@@ -157,3 +145,4 @@ $('next').onclick=()=>{
  window.scrollTo(0,0)
 }
 tick();show()
+

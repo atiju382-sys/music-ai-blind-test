@@ -5,7 +5,7 @@ const versions=[
  ['B · Focus','人聲與伴奏分離','#a5eabd'],
  ['C · Stage','左右定位與空間層次','#9dc4ff']
 ]
-const cf=[[8.82,12.97,11.46,12.59],[9.52,12.55,11.88,12.47]]
+const cf=[[8.82,12.86,11.74,12.74],[9.52,12.55,11.88,12.47]]
 let song=0,index=0,data=null,src=null,epoch=0,start=0,offset=0,region=null,loop=true,sync=false
 const duration=()=>song?23:15
 const time=t=>'0:'+String(Math.floor(t)).padStart(2,'0')
@@ -110,7 +110,7 @@ const tracks=versions.map(([name,desc,color],i)=>{
 })
 async function loadSong(i){
  const ticket=++epoch
- stop();song=i;offset=0;region=null;data=null
+ stop();song=i;$('release').textContent=mixReleases[song]+(i===0?' 人聲增厚':'');offset=0;region=null;data=null
  refresh();$('status').textContent='載入四個無損版本中…'
  try{
   const buffers=await loadMixes(ctx,i)

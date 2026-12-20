@@ -16,7 +16,7 @@ function stop(reset=false){
  for(const [s] of nodes){s.onended=null;s.stop();s.disconnect()}
  nodes=[]
  if(reset)pos=0
- $('play').textContent='▶';$('play').setAttribute('aria-label','播放')
+ update()
 }
 function startAudio(){
  stop()
@@ -31,32 +31,44 @@ function startAudio(){
  })
  playing=true
  nodes[0][0].onended=()=>stop(true)
- $('play').textContent='Ⅱ';$('play').setAttribute('aria-label','暫停')
+ update()
 }
 function update(){
  const a=state()
- for(const key of ['versions','fav','guess']){
+ for(const key of ['fav','guess']){
  Array.from($(key).children).forEach((b,i)=>b.setAttribute('aria-pressed',(key==='versions'?a.selected:a[key])===i))
  }
+
+ rows.forEach(({row,b},i)=>{
+ const active=i===a.selected
+ row.classList.toggle('active',active)
+ row.classList.toggle('live',active&&playing)
+ b.setAttribute('aria-pressed',active)
+ b.setAttribute('aria-label',(active&&playing?'暫停 ':'播放 ')+letters[i])
+ })
  const count=a.heard.size
  $('hint').textContent=count<4?'請試聽四版（'+count+'/4）':a.fav<0||a.guess<0?'請回答兩題':'已完成 ✓'
  $('next').disabled=count<4||a.fav<0||a.guess<0
 }
 function tick(){
  const t=position()
- $('seek').value=t;$('time').textContent=clock(t)+' / '+clock(lengthSec())
+ rows.forEach(({slider,time},i)=>{
+ if(i===state().selected)slider.value=t
+ time.textContent=clock(+slider.value)+' / '+clock(lengthSec())
+ })
  const a=state()
  if(playing&&ctx.state==='running'&&ctx.currentTime>start&&!a.heard.has(a.selected)){a.heard.add(a.selected);update()}
  requestAnimationFrame(tick)
 }
 function choose(i){
+ rows[state().selected].slider.value=position()
  if(!playing && i!==state().selected)pos=0
  const switchTime=ctx.currentTime
  state().selected=i
  nodes.forEach(([,g],j)=>g.gain.setTargetAtTime(+(j===i),switchTime,.004))
  update()
 }
-for(const key of ['versions','fav','guess'])Array.from(letters).forEach((letter,i)=>{
+for(const key of ['fav','guess'])Array.from(letters).forEach((letter,i)=>{
  const b=document.createElement('button');b.textContent=letter
  b.onclick=()=>{if(key==='versions'){choose(i);if(!playing)play()}else{state()[key]=i;update()}}
  $(key).append(b)
@@ -80,18 +92,16 @@ async function show(){
  $('song').textContent=songs[id][0];$('artist').textContent=songs[id][1]
  $('deck').classList.toggle('alt',id===1)
  $('step').textContent='TRACK 0'+(id+1)+'   /   02'
- $('seek').max=lengthSec();$('back').hidden=!id
+ rows.forEach(({slider})=>{slider.max=lengthSec();slider.value=0});$('back').hidden=!id
  $('next').textContent=id?'揭曉結果 →':'下一首 →'
  $('status').textContent='載入無損音訊中…'
- $('play').disabled=true
- Array.from($('versions').children).forEach(b=>b.disabled=true)
+ rows.forEach(({b,slider})=>b.disabled=slider.disabled=true)
  update()
  try{
  await load(id)
  if(ticket!==serial)return
- $('status').textContent='播放中同步切換，暫停後換版從頭播'
- $('play').disabled=false
- Array.from($('versions').children).forEach(b=>b.disabled=false)
+ $('status').textContent='點字母播放或暫停，拖曳調整進度'
+ rows.forEach(({b,slider})=>b.disabled=slider.disabled=false)
  }catch(e){if(ticket===serial)$('status').innerHTML='無法載入，請用新版瀏覽器 <button onclick="show()">重試</button>'}
 }
 async function play(){
@@ -99,9 +109,27 @@ async function play(){
  if(!cache[id])return
  await ctx.resume();startAudio()
 }
-$('play').onclick=play
+const rows=Array.from(letters,(letter,i)=>{
+ const row=document.createElement('div')
+ row.className='track'
+ row.innerHTML='<button>'+letter+'</button><input type="range" min="0" step=".01" value="0" aria-label="'+letter+' 播放位置"><time></time>'
+ const [b,slider,time]=row.children
+ b.onclick=()=>{
+ if(i===state().selected)return play()
+ choose(i)
+ if(!playing)play()
+ }
+ slider.oninput=()=>{
+ const value=Number(slider.value),resume=playing
+ if(i!==state().selected)choose(i)
+ stop();pos=value
+ if(resume)startAudio()
+ }
+ $('versions').append(row)
+ return {row,b,slider,time}
+})
 $('loop').onclick=()=>{loop=!loop;$('loop').setAttribute('aria-pressed',loop);$('loop').textContent='↻ 循環'+(loop?'開啟':'關閉');if(playing)startAudio()}
-$('seek').oninput=()=>{const resume=playing;stop();pos=Number($('seek').value);if(resume)startAudio()}
+
 $('back').onclick=()=>{id=0;show()}
 $('next').onclick=()=>{
  if(!id){id=1;show();window.scrollTo(0,0);return}

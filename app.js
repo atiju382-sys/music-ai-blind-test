@@ -6,31 +6,36 @@ function fresh(){
  return {order,heard:new Set(),fav:-1,guess:-1,selected:0}
 }
 const ctx=new AudioContext(),cache=[],pending=[]
-let states=songs.map(fresh),id=0,playing=false,loop=true,start=0,pos=0,nodes=[],serial=0
+let states=songs.map(fresh),id=0,playing=false,loop=true,start=0,pos=0,source=null,serial=0,request=0
 const state=()=>states[id],lengthSec=()=>songs[id][2]
 const clock=n=>'0:'+String(Math.floor(n)).padStart(2,'0')
 function position(){return playing?Math.max(0,ctx.currentTime-start)%lengthSec():pos}
 function stop(reset=false){
  if(playing)pos=position()
  playing=false
- for(const [s] of nodes){s.onended=null;s.stop();s.disconnect()}
- nodes=[]
+ request++
+ if(source){
+  source.onended=null
+  source.stop()
+  source.disconnect()
+  source=null
+ }
  if(reset)pos=0
  update()
 }
 function startAudio(){
  stop()
  if(pos>=lengthSec()-.005)pos=0
- const when=ctx.currentTime+.03
+ const s=ctx.createBufferSource()
+ s.buffer=cache[id][state().order[state().selected]]
+ s.loop=loop
+ s.connect(ctx.destination)
+ const when=ctx.currentTime
  start=when-pos
- nodes=state().order.map((k,i)=>{
- const s=ctx.createBufferSource(),g=ctx.createGain()
- s.buffer=cache[id][k];s.loop=loop;g.gain.value=+(state().selected===i)
- s.connect(g).connect(ctx.destination);s.start(when,pos)
- return [s,g]
- })
+ s.start(when,pos)
+ source=s
  playing=true
- nodes[0][0].onended=()=>stop(true)
+ s.onended=()=>{if(source===s)stop(true)}
  update()
 }
 function update(){
@@ -61,11 +66,11 @@ function tick(){
  requestAnimationFrame(tick)
 }
 function choose(i){
- rows[state().selected].slider.value=position()
- if(!playing && i!==state().selected)pos=0
- const switchTime=ctx.currentTime
+ const wasPlaying=playing
+ stop()
+ rows[state().selected].slider.value=pos
+ if(!wasPlaying)pos=0
  state().selected=i
- nodes.forEach(([,g],j)=>g.gain.setTargetAtTime(+(j===i),switchTime,.004))
  update()
 }
 for(const key of ['fav','guess'])Array.from(letters).forEach((letter,i)=>{
@@ -107,7 +112,9 @@ async function show(){
 async function play(){
  if(playing){stop();return}
  if(!cache[id])return
- await ctx.resume();startAudio()
+ const token=++request
+ if(ctx.state!=='running')await ctx.resume()
+ if(token===request)startAudio()
 }
 const rows=Array.from(letters,(letter,i)=>{
  const row=document.createElement('div')
@@ -117,7 +124,7 @@ const rows=Array.from(letters,(letter,i)=>{
  b.onclick=()=>{
  if(i===state().selected)return play()
  choose(i)
- if(!playing)play()
+ play()
  }
  slider.oninput=()=>{
  const value=Number(slider.value),resume=playing

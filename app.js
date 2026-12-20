@@ -6,10 +6,13 @@ function fresh(){
  return {order,heard:new Set(),fav:-1,guess:-1,selected:0}
 }
 const ctx=new AudioContext(),cache=[],pending=[]
-let states=songs.map(fresh),id=0,playing=false,loop=true,start=0,pos=0,source=null,serial=0,request=0
+let states=songs.map(fresh),id=0,playing=false,loop=true,start=0,pos=0,source=null,audibleAt=0,serial=0,request=0
 const state=()=>states[id],lengthSec=()=>songs[id][2]
 const clock=n=>'0:'+String(Math.floor(n)).padStart(2,'0')
-function position(){return playing?Math.max(0,ctx.currentTime-start)%lengthSec():pos}
+function position(){
+ if(!playing||ctx.currentTime<audibleAt)return pos
+ return Math.max(0,ctx.currentTime-start)%lengthSec()
+}
 function stop(reset=false){
  if(playing)pos=position()
  playing=false
@@ -23,14 +26,15 @@ function stop(reset=false){
  if(reset)pos=0
  update()
 }
-function startAudio(){
+function startAudio(delay=0){
  stop()
  if(pos>=lengthSec()-.005)pos=0
  const s=ctx.createBufferSource()
  s.buffer=cache[id][state().order[state().selected]]
  s.loop=loop
  s.connect(ctx.destination)
- const when=ctx.currentTime
+ const when=ctx.currentTime+delay
+ audibleAt=when
  start=when-pos
  s.start(when,pos)
  source=s
@@ -62,7 +66,10 @@ function tick(){
  time.textContent=clock(+slider.value)+' / '+clock(lengthSec())
  })
  const a=state()
- if(playing&&ctx.state==='running'&&ctx.currentTime>start&&!a.heard.has(a.selected)){a.heard.add(a.selected);update()}
+ const audible=playing&&ctx.state==='running'&&ctx.currentTime>=audibleAt
+ const label=(playing?(audible?'正在播放 ':'切換至 '):'已選擇 ')+letters[a.selected]
+ if($('now').textContent!==label)$('now').textContent=label
+ if(audible&&!a.heard.has(a.selected)){a.heard.add(a.selected);update()}
  requestAnimationFrame(tick)
 }
 function choose(i){
@@ -75,7 +82,7 @@ function choose(i){
 }
 for(const key of ['fav','guess'])Array.from(letters).forEach((letter,i)=>{
  const b=document.createElement('button');b.textContent=letter
- b.onclick=()=>{if(key==='versions'){choose(i);if(!playing)play()}else{state()[key]=i;update()}}
+ b.onclick=()=>{state()[key]=i;update()}
  $(key).append(b)
 })
 function load(i){
@@ -105,16 +112,16 @@ async function show(){
  try{
  await load(id)
  if(ticket!==serial)return
- $('status').textContent='點字母播放或暫停，拖曳調整進度'
+ $('status').textContent='點字母切換，拖曳調整進度'
  rows.forEach(({b,slider})=>b.disabled=slider.disabled=false)
  }catch(e){if(ticket===serial)$('status').innerHTML='無法載入，請用新版瀏覽器 <button onclick="show()">重試</button>'}
 }
-async function play(){
+async function play(delay=0){
  if(playing){stop();return}
  if(!cache[id])return
  const token=++request
  if(ctx.state!=='running')await ctx.resume()
- if(token===request)startAudio()
+ if(token===request)startAudio(delay)
 }
 const rows=Array.from(letters,(letter,i)=>{
  const row=document.createElement('div')
@@ -123,8 +130,10 @@ const rows=Array.from(letters,(letter,i)=>{
  const [b,slider,time]=row.children
  b.onclick=()=>{
  if(i===state().selected)return play()
+ const mode=playing?$('mode').value:'direct'
  choose(i)
- play()
+ if(mode==='repeat')pos=Math.max(0,pos-3)
+ play(mode==='direct'?0:.2)
  }
  slider.oninput=()=>{
  const value=Number(slider.value),resume=playing

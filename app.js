@@ -1,4 +1,4 @@
-﻿const $=id=>document.getElementById(id),letters='ABCD',titles=['原版','V1.0 Punch','V1.0 Remix','V1.0 Space']
+const $=id=>document.getElementById(id),letters='ABCD',titles=['原版','V1.0 Punch','V1.0 Remix','V1.0 Space']
 const songs=[['Song I am.','Roselia',15],['季路','Aimer',23]]
 function fresh(){
  const order=[0,1,2,3]
@@ -50,8 +50,10 @@ function tick(){
  requestAnimationFrame(tick)
 }
 function choose(i){
+ if(!playing && i!==state().selected)pos=0
+ const switchTime=ctx.currentTime
  state().selected=i
- nodes.forEach(([,g],j)=>g.gain.setTargetAtTime(+(j===i),ctx.currentTime,.004))
+ nodes.forEach(([,g],j)=>g.gain.setTargetAtTime(+(j===i),switchTime,.004))
  update()
 }
 for(const key of ['versions','fav','guess'])Array.from(letters).forEach((letter,i)=>{
@@ -87,7 +89,7 @@ async function show(){
  try{
  await load(id)
  if(ticket!==serial)return
- $('status').textContent='點選 A–D 同步切換'
+ $('status').textContent='播放中同步切換，暫停後換版從頭播'
  $('play').disabled=false
  Array.from($('versions').children).forEach(b=>b.disabled=false)
  }catch(e){if(ticket===serial)$('status').innerHTML='無法載入，請用新版瀏覽器 <button onclick="show()">重試</button>'}

@@ -22,9 +22,25 @@ small{font:600 12px monospace;letter-spacing:.14em;color:#9fe6cf}h2{font-size:30
 #options{margin-top:16px;font-size:14px}
 #now{color:#bbffc4;white-space:nowrap;font-weight:700}
 .track.live{box-shadow:inset 0 0 0 2px #b5f3bd}
+
+.downloads{margin:16px 0 20px}
+.downloads>div{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+.downloads strong{font-size:15px}
+.downloads>div>span{font-size:12px;opacity:.8}
+.downloads .files{margin-top:7px}
+.downloads a{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:1 1 270px;text-decoration:none;font-size:14px;font-weight:650;color:inherit;background:#158b7910;border:1px solid #609e9277;border-radius:12px;padding:9px 12px;line-height:1.4}
+.downloads a:hover,.downloads a:focus-visible{background:#26998727;border-color:#309782}
+.downloads small{font:normal 12px system-ui;letter-spacing:0;color:inherit;opacity:.77}
+.downloads b{white-space:nowrap;font-size:13px;background:#126859;color:white;border-radius:8px;padding:7px 10px}
 </style>
 <header><div class="logo">Music AI</div><b>盲聽室　/　02</b></header>
 <main>
+<section class="downloads" aria-label="原始 FLAC 片段下載">
+<div><strong>原始 FLAC 片段</strong><span>免試聽、免答題 · 原音量較大</span></div>
+<div class="files">
+<a href="downloads/roselia.flac" download="Roselia - Song I am. - 01m00-01m15.flac"><span>Roselia · Song I am.<br><small>15 秒 · 96 kHz / 24-bit · 6.4 MB</small></span><b>↓ 下載</b></a>
+<a href="downloads/aimer.flac" download="Aimer - 季路 - 01m19-01m42.flac"><span>Aimer · 季路<br><small>23 秒 · 44.1 kHz / 16-bit · 3.3 MB</small></span><b>↓ 下載</b></a>
+</div></section>
 <section id="test">
 <h1>哪一版最打動你？</h1>
 <p>戴上耳機，切換四個版本。同一段音樂，先選最喜歡的，再猜原版。</p>

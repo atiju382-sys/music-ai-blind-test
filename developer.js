@@ -3,9 +3,10 @@ const versions=[
  ['Original','原版・等響度對照','#c9d6d5'],
  ['A · Drive','鼓點與撥弦起音','#ffb889'],
  ['B · Focus','人聲與伴奏分離','#a5eabd'],
- ['C · Stage','左右定位與空間層次','#9dc4ff']
+ ['C · Stage','左右定位與空間層次','#9dc4ff'],
+ ['D · MixFix','6-Stem AI 重混與修復','#d8b4fe']
 ]
-const cf=[[8.82,10.83,11.08,11.01],[9.52,12.05,12,12.1]]
+const cf=[[8.82,10.83,11.08,11.01,12.56],[9.52,12.05,12,12.1,12.51]]
 let song=0,index=0,data=null,src=null,epoch=0,start=0,offset=0,region=null,loop=true,sync=false
 const duration=()=>song?23:15
 const time=t=>'0:'+String(Math.floor(t)).padStart(2,'0')
@@ -111,7 +112,7 @@ const tracks=versions.map(([name,desc,color],i)=>{
 async function loadSong(i){
  const ticket=++epoch
  stop();song=i;$('release').textContent=mixReleases[song]+' 逐軌重製';offset=0;region=null;data=null
- refresh();$('status').textContent='載入四個無損版本中…'
+ refresh();$('status').textContent='載入五個無損版本中…'
  try{
   const buffers=await loadMixes(ctx,i)
   if(ticket!==epoch)return
@@ -138,7 +139,7 @@ $('loop').onclick=()=>{
 document.addEventListener('keydown',e=>{
  if(e.altKey||e.metaKey||e.ctrlKey||e.repeat||!data)return
  if(e.code==='Space'){e.preventDefault();select(index)}
- if(/^[1-4]$/.test(e.key))select(+e.key-1)
+ if(/^[1-5]$/.test(e.key))select(+e.key-1)
  if(e.code==='KeyL')$('region').click()
 })
 function frame(){

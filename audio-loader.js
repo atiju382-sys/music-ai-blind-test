@@ -10,7 +10,7 @@ async function receive(id,pack){
    for(let j=0;j<bin.length;j++)bytes[j]=bin.charCodeAt(j)
    buffers.push(await job.ctx.decodeAudioData(bytes.buffer))
   }
-  if(buffers.length!==4||buffers.some(b=>b.numberOfChannels!==2||Math.abs(b.duration-[15,23][id])>.01))throw Error('Invalid audio')
+  if(buffers.length!==5||buffers.some(b=>b.numberOfChannels!==2||Math.abs(b.duration-[15,23][id])>.01))throw Error('Invalid audio')
   job.resolve(buffers)
  }catch(e){job.reject(e)}
 }
@@ -21,7 +21,7 @@ function loadMixes(ctx,id){
  job.promise=new Promise((resolve,reject)=>{
   job.resolve=resolve;job.reject=reject
   const tag=document.createElement('script')
-  tag.src='audio/'+id+'.js?v='+40
+  tag.src='audio/'+id+'.js?v='+41
   tag.onerror=reject
   tag.onload=()=>tag.remove()
   document.head.append(tag)

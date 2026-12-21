@@ -1,8 +1,8 @@
-﻿const $=id=>document.getElementById(id),letters='ABCD',titles=['原版','Drive','Focus','Stage']
+﻿const $=id=>document.getElementById(id),letters='ABCDE',titles=['原版','Drive','Focus','Stage','MixFix']
 const songs=[['Song I am.','Roselia',15],['季路','Aimer',23]]
 function fresh(){
- const order=[0,1,2,3]
- for(let i=3;i>0;i--){let j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+ const order=[0,1,2,3,4]
+ for(let i=4;i>0;i--){let j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
  return {order,heard:new Set(),fav:-1,guess:-1,selected:0}
 }
 const ctx=new AudioContext(),cache=[]
@@ -56,8 +56,8 @@ function update(){
  b.setAttribute('aria-label',(active&&playing?'暫停 ':'播放 ')+letters[i])
  })
  const count=a.heard.size
- $('hint').textContent=count<4?'請試聽四版（'+count+'/4）':a.fav<0||a.guess<0?'請回答兩題':'已完成 ✓'
- $('next').disabled=count<4||a.fav<0||a.guess<0
+ $('hint').textContent=count<5?'請試聽五版（'+count+'/5）':a.fav<0||a.guess<0?'請回答兩題':'已完成 ✓'
+ $('next').disabled=count<5||a.fav<0||a.guess<0
 }
 function tick(){
  const t=position()
@@ -139,7 +139,7 @@ $('next').onclick=()=>{
  stop(true);$('test').hidden=true;$('results').hidden=false
  const score=states.filter(a=>a.order[a.guess]===0).length
  $('results').innerHTML='<h1>你猜中了 '+score+' / 2 首原版</h1><p>喜好沒有標準答案。以下是你這次聽到的排列。</p>'+states.map((a,i)=>
- '<div class="result"><h2>'+songs[i][0]+'</h2><p>'+songs[i][1]+'　·　'+(a.order[a.guess]===0?'猜對了':'原版是 '+letters[a.order.indexOf(0)])+'</p>'+a.order.map((k,j)=>'<div class="row"><b>'+letters[j]+'　'+(k?mixReleases[i]+' ':'')+titles[k]+'</b><span class="tag">'+[a.fav===j?'♥ 最喜歡':'',a.guess===j?'猜為原版':''].filter(Boolean).join(' · ')+'</span></div>').join('')+'</div>'
+ '<div class="result"><h2>'+songs[i][0]+'</h2><p>'+songs[i][1]+'　·　'+(a.order[a.guess]===0?'猜對了':'原版是 '+letters[a.order.indexOf(0)])+'</p>'+a.order.map((k,j)=>'<div class="row"><b>'+letters[j]+'　'+(k&&k<4?mixReleases[i]+' ':'')+titles[k]+'</b><span class="tag">'+[a.fav===j?'♥ 最喜歡':'',a.guess===j?'猜為原版':''].filter(Boolean).join(' · ')+'</span></div>').join('')+'</div>'
  ).join('')+'<button class="primary" id="again">重新洗牌再聽</button>'
  $('again').onclick=()=>{states=songs.map(fresh);id=0;$('test').hidden=false;$('results').hidden=true;show();window.scrollTo(0,0)}
  window.scrollTo(0,0)

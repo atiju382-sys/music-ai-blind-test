@@ -1,4 +1,4 @@
-const mixReleases=['V3.0','V2.0']
+const mixReleases=['V4.0','V4.0']
 ﻿const jobs=new Map()
 async function receive(id,pack){
  const job=jobs.get(id)
@@ -21,7 +21,7 @@ function loadMixes(ctx,id){
  job.promise=new Promise((resolve,reject)=>{
   job.resolve=resolve;job.reject=reject
   const tag=document.createElement('script')
-  tag.src='audio/'+id+'.js?v='+(id===0?30:20)
+  tag.src='audio/'+id+'.js?v='+40
   tag.onerror=reject
   tag.onload=()=>tag.remove()
   document.head.append(tag)
